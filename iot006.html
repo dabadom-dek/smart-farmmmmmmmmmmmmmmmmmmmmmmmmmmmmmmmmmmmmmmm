@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IOT Control Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--blue:#0075FF;--cyan:#21D4FD;--green:#01B574;--red:#E31A1A;--mut:#A0AEC0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Display','Plus Jakarta Sans',Helvetica,sans-serif;color:#fff;min-height:100vh;background:linear-gradient(159deg,#0F123B 0%,#090D2E 50%,#020515 100%) fixed}
+a,button{font-family:inherit;cursor:pointer}
+small,.mut{color:var(--mut);font-size:14px}
+.side{position:fixed;inset:0 auto 0 0;width:250px;padding:24px 16px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(127deg,rgba(6,11,40,.94),rgba(10,14,35,.49));backdrop-filter:blur(20px);z-index:20;transition:.3s;overflow-y:auto}
+.logo{text-align:center;font-weight:700;letter-spacing:.3em;font-size:14px;padding:6px 0 18px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:15px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
+.nav i{width:30px;height:30px;border-radius:12px;background:#0F1535;display:grid;place-items:center;font-style:normal;color:var(--blue)}
+.nav:hover{color:#fff}
+.nav.on{background:rgba(255,255,255,.08);color:#fff}
+.nav.on i{background:var(--blue);color:#fff;box-shadow:0 0 14px rgba(0,117,255,.6)}
+.side h6{font-size:12px;margin:14px 12px 4px;font-weight:700}
+.promo{margin-top:auto;border-radius:20px;padding:16px;background:radial-gradient(circle at 90% 10%,rgba(33,212,253,.45),transparent 50%),linear-gradient(135deg,#0075FF,#5B2BD8);display:flex;flex-direction:column;gap:6px}
+.promo button{margin-top:6px;border:0;border-radius:12px;padding:9px;background:#0F123B;color:#fff;font-size:10px;font-weight:700}
+.up{border:0;border-radius:12px;padding:11px;margin-top:8px;color:#fff;font-weight:700;font-size:12px;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 16px rgba(33,212,253,.35)}
+.main{margin-left:250px;padding:20px 24px 80px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 18px;border:1px solid rgba(255,255,255,.2);border-radius:15px;margin-bottom:22px;backdrop-filter:blur(20px)}
+.top>div{display:flex;align-items:center;gap:12px}
+.top b{display:block;font-size:14px}
+.burger{display:none;background:none;border:0;color:#fff;font-size:22px}
+.srch{background:#0F1535;border:1px solid rgba(226,232,240,.3);border-radius:15px;padding:9px 14px;color:#fff;width:200px;outline:0}
+.srch:focus{border-color:var(--blue)}
+.ib{background:none;border:0;color:var(--mut);font-size:16px;position:relative}
+.ib em{position:absolute;top:-6px;right:-8px;background:var(--red);border-radius:9px;font-size:10px;padding:0 5px;font-style:normal;color:#fff;display:none}
+.g{display:grid;gap:20px;margin-bottom:20px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g2{grid-template-columns:2fr 1fr}
+.card{background:linear-gradient(127deg,rgba(6,11,40,.94),rgba(10,14,35,.49));backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:20px;transition:box-shadow .3s}
+.card:hover{box-shadow:0 0 26px rgba(0,117,255,.22)}
+.card h3{font-size:18px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ic{width:45px;height:45px;border-radius:12px;background:var(--blue);display:grid;place-items:center;font-size:18px;box-shadow:0 0 16px rgba(0,117,255,.5);flex:none}
+.big{font-size:26px;font-weight:700;margin-top:4px}
+.pos{color:var(--green);font-size:14px;font-weight:700}
+.neg{color:var(--red);font-size:14px;font-weight:700}
+.sw{position:relative;width:58px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;z-index:2}
+.sw span{position:absolute;inset:0;border-radius:30px;background:#2D3748;transition:.3s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.3s}
+.sw input:checked+span{background:var(--blue);box-shadow:0 0 18px rgba(0,117,255,.7)}
+.sw input:checked+span::after{left:31px}
+.led{width:30px;height:30px;border-radius:50%;background:#2D3748;transition:.4s;flex:none}
+.led.on{background:var(--green);box-shadow:0 0 8px var(--green),0 0 26px var(--green)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.welcome{min-height:230px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 75% 60%,rgba(0,117,255,.7),transparent 55%),radial-gradient(circle at 30% 100%,rgba(33,212,253,.35),transparent 50%),linear-gradient(127deg,rgba(6,11,40,.94),rgba(10,14,35,.6))}
+.welcome h2{font-size:28px;margin:4px 0 8px}
+.welcome a{color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.gauge{position:relative;width:240px;max-width:100%;margin:10px auto 0}
+.gauge svg{width:100%;display:block}
+.gauge .mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:26px;box-shadow:0 0 18px rgba(0,117,255,.6)}
+.gauge .lo,.gauge .hi{position:absolute;bottom:0;font-size:12px;color:var(--mut)}
+.gauge .lo{left:6px}.gauge .hi{right:0}
+.gauge .pc{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:44px;font-weight:700}
+.stat{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.box{background:#0F1535;border-radius:15px;padding:14px 16px;margin-bottom:12px}
+.circ{position:relative;width:140px;height:140px;flex:none}
+.circ div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;font-weight:700;line-height:1}
+.circ small{font-size:12px;margin-top:4px}
+.ch{position:relative;height:300px;margin-top:12px}
+.bars{background:linear-gradient(127deg,rgba(6,11,40,.94),rgba(10,14,35,.49))}
+.bars .ch{height:170px;background:linear-gradient(180deg,#0B1A5C,#0A1240);border-radius:16px;padding:10px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mini b{display:block;font-size:18px}
+.toasts{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:#150a1f;border:1px solid var(--red);border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 0 18px rgba(227,26,26,.4);animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateX(30px)}}
+.fab{position:fixed;right:24px;bottom:24px;width:52px;height:52px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:22px;box-shadow:0 0 22px rgba(0,117,255,.7);transition:.4s}
+.fab:hover{transform:rotate(90deg)}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}.side{transform:translateX(-100%)}.side.open{transform:none}.main{margin-left:0;padding:16px}.burger{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="logo">IOT CONTROL</div>
+  <a class="nav on"><i>▦</i>Dashboard</a>
+  <a class="nav"><i>▣</i>Devices</a>
+  <a class="nav"><i>◎</i>Sensors</a>
+  <a class="nav"><i>✧</i>Automation</a>
+  <a class="nav"><i>⚙</i>Settings</a>
+  <h6>ACCOUNT PAGES</h6>
+  <a class="nav"><i>☺</i>Profile</a>
+  <a class="nav"><i>⌁</i>Sign In</a>
+  <a class="nav"><i>✎</i>Sign Up</a>
+  <div class="promo"><div class="ic" style="background:#fff;color:var(--blue);font-weight:700">?</div><b>Need help?</b><small style="color:#dfe8ff">Please check our docs</small><button>DOCUMENTATION</button></div>
+  <button class="up">Upgrade to PRO</button>
+</aside>
+
+<main class="main">
+  <header class="top">
+    <div><button class="burger" id="burger">☰</button><div><small>⌂ / Dashboard</small><b>Dashboard</b></div></div>
+    <div>
+      <small><span class="dot" id="conn"></span><span id="connTxt">Connecting…</span></small>
+      <input class="srch" placeholder="Type here...">
+      <button class="ib">Sign In</button><button class="ib">⚙</button>
+      <button class="ib" id="bell">🔔<em id="badge">0</em></button>
+    </div>
+  </header>
+
+  <!-- Blynk live row -->
+  <section class="g g4">
+    <div class="card row">
+      <div><small>LED 1 · V0</small><div class="big" id="l1t">OFF</div><span class="mut" id="l1s">สถานะ 0</span></div>
+      <label class="sw"><input type="checkbox" id="tg"><span></span></label>
+    </div>
+    <div class="card row">
+      <div><small>LED 2 · V1 (ปุ่ม 2)</small><div class="big" id="l2t">OFF</div><span class="mut" id="l2s">สถานะ 0</span></div>
+      <label class="sw"><input type="checkbox" id="tg2"><span></span></label>
+    </div>
+    <div class="card row">
+      <div><small>Temperature · V2</small><div class="big"><span id="temp">--</span> °C</div></div>
+      <div class="ic">🌡</div>
+    </div>
+    <div class="card row">
+      <div><small>Humidity · V3</small><div class="big"><span id="hum">--</span> %</div></div>
+      <div class="ic">💧</div>
+    </div>
+  </section>
+
+  <!-- Mock stat row -->
+  <section class="g g4" id="stats"></section>
+
+  <section class="g g3">
+    <div class="card welcome">
+      <div><small>Welcome back,</small><h2>Mark Johnson</h2><span class="mut">Glad to see you again!<br>Ask me anything.</span></div>
+      <a href="#">Tap to record →</a>
+    </div>
+    <div class="card">
+      <h3>System Health</h3><small>From all devices</small>
+      <div class="gauge">
+        <svg viewBox="0 0 200 112"><defs><linearGradient id="gg"><stop offset="0" stop-color="#21D4FD"/><stop offset="1" stop-color="#0075FF"/></linearGradient></defs>
+          <path d="M12 100A88 88 0 0 1 188 100" fill="none" stroke="#1B2250" stroke-width="12" stroke-linecap="round"/>
+          <path id="gArc" d="M12 100A88 88 0 0 1 188 100" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray 1.4s ease"/></svg>
+        <div class="mid">😊</div><span class="lo">0%</span><span class="hi">100%</span><div class="pc">95%</div>
+      </div>
+      <p class="mut" style="text-align:center;margin-top:28px">Based on device uptime</p>
+    </div>
+    <div class="card">
+      <h3>Device Status</h3><small><span class="pos">+3%</span> more than last month</small>
+      <div class="stat" style="margin-top:14px">
+        <div style="flex:1">
+          <div class="box"><small>Online</small><div class="big"><span class="dot on"></span>112</div></div>
+          <div class="box"><small>Offline</small><div class="big"><span class="dot"></span>16</div></div>
+        </div>
+        <div class="circ">
+          <svg viewBox="0 0 120 120" width="140" height="140"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#01B574"/><stop offset="1" stop-color="#21D4FD"/></linearGradient></defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#1B2250" stroke-width="10"/>
+            <circle id="cArc" cx="60" cy="60" r="52" fill="none" stroke="url(#cg)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)" style="transition:stroke-dasharray 1.4s ease"/></svg>
+          <div>9.3<small>Total Score</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="g g2">
+    <div class="card">
+      <h3>Sensor Overview</h3><small><span class="pos">+5% more</span> in 2026 · เรียลไทม์จาก V2 / V3</small>
+      <div class="ch"><canvas id="area"></canvas></div>
+    </div>
+    <div class="card bars">
+      <div class="ch"><canvas id="bar"></canvas></div>
+      <h3 style="margin-top:16px">Active Devices</h3><small><span class="pos">(+23%)</span> than last week</small>
+      <div class="mini">
+        <div><small>Devices</small><b>32k</b></div><div><small>Messages</small><b>2m</b></div>
+        <div><small>Alerts</small><b>12</b></div><div><small>Gateways</small><b>43</b></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" title="Settings">⚙</button>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ===== ตั้งค่า Blynk ===== */
+const BLYNK = 'https://sgp1.blynk.cloud/external/api';
+const TOKEN = 'QZg4HxKHOtoKFssIzCmb3N_p-Eddzik0';
+const POLL_MS = 3000;
+const LIMIT = { temp: 35, hum: 80 };   // เกินค่านี้จะแจ้งเตือน
+
+const $ = id => document.getElementById(id);
+const getPin = p => fetch(`${BLYNK}/get?token=${TOKEN}&${p}`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+const setPin = (p, v) => fetch(`${BLYNK}/update?token=${TOKEN}&${p}=${v}`);
+
+/* ===== การ์ดสถิติ (mock) ===== */
+[['Active Devices','128','+55%',1,'▣'],['Online Sensors','2,300','+3%',1,'◎'],['Alerts Today','12','-2%',0,'🔔'],['Energy Usage','103 kWh','+5%',1,'⚡']]
+.forEach(([t,v,c,up,i]) => $('stats').insertAdjacentHTML('beforeend',
+  `<div class="card row"><div><small>${t}</small><div class="big">${v} <span class="${up?'pos':'neg'}">${c}</span></div></div><div class="ic">${i}</div></div>`));
+
+/* ===== กราฟ ===== */
+const tick = { color: '#A0AEC0' };
+const now = () => new Date().toLocaleTimeString('th-TH', { hour12: false });
+const N = 20;
+const L = Array.from({ length: N }, () => ''), T = Array.from({ length: N }, () => null), H = Array.from({ length: N }, () => null);
+let area;
+if (window.Chart) {
+  const ctx = $('area').getContext('2d');
+  const grad = c => { const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, c + '99'); g.addColorStop(1, c + '00'); return g; };
+  area = new Chart(ctx, { type: 'line',
+    data: { labels: L, datasets: [
+      { label: 'Temperature °C', data: T, borderColor: '#21D4FD', backgroundColor: grad('#21D4FD'), fill: true, tension: .4, pointRadius: 0, borderWidth: 3 },
+      { label: 'Humidity %', data: H, borderColor: '#0075FF', backgroundColor: grad('#0075FF'), fill: true, tension: .4, pointRadius: 0, borderWidth: 3 }] },
+    options: { maintainAspectRatio: false, animation: { duration: 1200 }, plugins: { legend: { labels: { color: '#A0AEC0' } } },
+      scales: { x: { grid: { display: false }, ticks: { ...tick, maxTicksLimit: 6 } }, y: { grid: { color: 'rgba(255,255,255,.08)', tickBorderDash: [4, 4] }, ticks: tick } } } });
+  new Chart($('bar'), { type: 'bar',
+    data: { labels: Array(9).fill(''), datasets: [{ data: [320, 240, 260, 160, 400, 330, 450, 200, 380], backgroundColor: '#fff', borderRadius: 6, barThickness: 8 }] },
+    options: { maintainAspectRatio: false, animation: { duration: 1400 }, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } } });
+}
+setTimeout(() => { $('gArc').setAttribute('stroke-dasharray', '95 100'); $('cArc').setAttribute('stroke-dasharray', '93 100'); }, 300);
+
+/* ===== แจ้งเตือน ===== */
+let alerts = 0, lastAlert = {};
+function alertOnce(key, msg) {
+  if (Date.now() - (lastAlert[key] || 0) < 30000) return;
+  lastAlert[key] = Date.now();
+  $('badge').style.display = 'block'; $('badge').textContent = ++alerts;
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = '⚠ ' + msg;
+  $('toasts').appendChild(el); setTimeout(() => el.remove(), 6000);
+}
+
+/* ===== อัปเดตข้อมูลจาก Blynk ===== */
+let hold = 0, hold2 = 0;   // กันสวิตช์เด้งกลับขณะเพิ่งกด
+const setOnline = ok => { $('conn').classList.toggle('on', ok); $('connTxt').textContent = ok ? 'Online' : 'Offline'; };
+
+async function poll() {
+  try {
+    const [v0, v1, v2, v3] = await Promise.all(['V0', 'V1', 'V2', 'V3'].map(getPin));
+    setOnline(true);
+    if (Date.now() > hold) { $('tg').checked = v0.trim() === '1'; showL1(); }
+    if (Date.now() > hold2) { $('tg2').checked = v1.trim() === '1'; showL2(); }
+    const t = parseFloat(v2), h = parseFloat(v3);
+    $('temp').textContent = isNaN(t) ? '--' : t.toFixed(1);
+    $('hum').textContent = isNaN(h) ? '--' : h.toFixed(1);
+    if (t > LIMIT.temp) alertOnce('t', `อุณหภูมิสูงเกินกำหนด: ${t.toFixed(1)} °C`);
+    if (h > LIMIT.hum) alertOnce('h', `ความชื้นสูงเกินกำหนด: ${h.toFixed(1)} %`);
+    if (area) {
+      [L, T, H].forEach(a => a.shift()); L.push(now()); T.push(isNaN(t) ? null : t); H.push(isNaN(h) ? null : h); area.update();
+    }
+  } catch (e) { setOnline(false); }
+}
+function showL1() { const on = $('tg').checked; $('l1t').textContent = on ? 'ON' : 'OFF'; $('l1s').textContent = 'สถานะ ' + (on ? 1 : 0); }
+
+$('tg').addEventListener('change', async () => {
+  hold = Date.now() + 4000; showL1();
+  try { await setPin('V0', $('tg').checked ? 1 : 0); }
+  catch (e) { $('tg').checked = !$('tg').checked; showL1(); alertOnce('w', 'ส่งคำสั่งไป Blynk ไม่สำเร็จ'); }
+});
+function showL2() { const on = $('tg2').checked; $('l2t').textContent = on ? 'ON' : 'OFF'; $('l2s').textContent = 'สถานะ ' + (on ? 1 : 0); }
+
+$('tg2').addEventListener('change', async () => {
+  hold2 = Date.now() + 4000; showL2();
+  try { await setPin('V1', $('tg2').checked ? 1 : 0); }
+  catch (e) { $('tg2').checked = !$('tg2').checked; showL2(); alertOnce('w2', 'ส่งคำสั่งไป Blynk ไม่สำเร็จ'); }
+});
+$('burger').onclick = () => $('side').classList.toggle('open');
+$('bell').onclick = () => { alerts = 0; $('badge').style.display = 'none'; };
+
+poll(); setInterval(poll, POLL_MS);
+</script>
+</body>
+</html>
